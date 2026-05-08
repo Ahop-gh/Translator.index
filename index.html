@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cipher Translator</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Courier New, monospace;
+    transition:0.4s;
+    overflow-x:hidden;
+}
+
+body.dark{
+    background:black;
+    color:white;
+}
+
+body.light{
+    background:white;
+    color:black;
+}
+
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+.container{
+    width:90%;
+    max-width:950px;
+    margin:auto;
+    margin-top:30px;
+    padding:25px;
+    border-radius:15px;
+    transition:0.4s;
+}
+
+body.dark .container{
+    background:#111111dd;
+    border:2px solid white;
+    box-shadow:0 0 20px white;
+}
+
+body.light .container{
+    background:#f0f0f0ee;
+    border:2px solid black;
+    box-shadow:0 0 20px black;
+}
+
+h1,h2{
+    text-align:center;
+}
+
+input, textarea, select, button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:8px;
+    font-family:Courier New, monospace;
+    transition:0.3s;
+    box-sizing:border-box;
+}
+
+body.dark input,
+body.dark textarea,
+body.dark select,
+body.dark button{
+    background:black;
+    color:white;
+    border:1px solid white;
+}
+
+body.light input,
+body.light textarea,
+body.light select,
+body.light button{
+    background:white;
+    color:black;
+    border:1px solid black;
+}
+
+button{
+    cursor:pointer;
+}
+
+body.dark button:hover{
+    background:white;
+    color:black;
+}
+
+body.light button:hover{
+    background:black;
+    color:white;
+}
+
+textarea{
+    height:150px;
+    resize:none;
+}
+
+.output{
+    margin-top:20px;
+    padding:15px;
+    border-radius:10px;
+    min-height:120px;
+    white-space:pre-wrap;
+    overflow-wrap:break-word;
+}
+
+body.dark .output{
+    border:1px dashed white;
+}
+
+body.light .output{
+    border:1px dashed black;
+}
+
+.hidden{
+    display:none;
+}
+
+.small{
+    font-size:13px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:10px;
+    margin-top:15px;
+}
+
+ul{
+    line-height:1.9;
+}
+
+.footer{
+    text-align:center;
+    margin-top:30px;
+    font-size:13px;
+    opacity:0.7;
+}
+
+</style>
+</head>
+
+<body class="dark">
+
+<canvas id="matrix"></canvas>
+
+<!-- LOGIN -->
+
+<div class="container" id="loginBox">
+
+<h1>CIPHER TRANSLATOR</h1>
+
+<select id="user">
+<option>honeychilli</option>
+<option>Ahop_frand</option>
+<option>Guest</option>
+<option>Admin</option>
+</select>
+
+<input type="password" id="password" placeholder="Enter Password">
+
+<button onclick="login()">ACCESS SYSTEM</button>
+
+<button onclick="toggleTheme()">SWITCH THEME</button>
+
+<p class="small">
+honeychilli password = honeychilli12345<br>
+Ahop_frand password = ahop_frand12345<br>
+Guest password = 12345
+</p>
+
+<p id="loginMsg"></p>
+
+</div>
+
+<!-- MAIN -->
+
+<div class="container hidden" id="mainBox">
+
+<h1>CIPHER TRANSLATOR</h1>
+
+<textarea id="inputText" placeholder="Enter text here..."></textarea>
+
+<div class="grid">
+
+<button onclick="caesarEncrypt()">Caesar Cipher +7</button>
+<button onclick="rot13()">ROT13 Cipher</button>
+<button onclick="atbashCipher()">Atbash Cipher</button>
+<button onclick="reverseText()">Reverse Cipher</button>
+<button onclick="morseEncode()">Morse Encode</button>
+<button onclick="morseDecode()">Morse Decode</button>
+<button onclick="binaryEncode()">Binary Encode</button>
+<button onclick="binaryDecode()">Binary Decode</button>
+<button onclick="base64Encode()">Base64 Encode</button>
+<button onclick="base64Decode()">Base64 Decode</button>
+<button onclick="hexEncode()">Hex Encode</button>
+<button onclick="hexDecode()">Hex Decode</button>
+<button onclick="vowelCipher()">Vowel Cipher</button>
+<button onclick="pigLatin()">Pig Latin</button>
+<button onclick="copyOutput()">Copy Output</button>
+<button onclick="downloadText()">Download Output</button>
+<button onclick="clearText()">Clear</button>
+<button onclick="toggleTheme()">Switch Theme</button>
+
+</div>
+
+<div class="output" id="output"></div>
+
+<h2>AVAILABLE CIPHERS</h2>
+
+<ul>
+<li>Caesar Cipher</li>
+<li>ROT13 Cipher</li>
+<li>Atbash Cipher</li>
+<li>Reverse Cipher</li>
+<li>Morse Code</li>
+<li>Binary Encoder</li>
+<li>Base64 Encoder</li>
+<li>Hex Encoder</li>
+<li>Pig Latin Converter</li>
+<li>Vowel Cipher</li>
+</ul>
+
+<!-- ADMIN PANEL -->
+
+<div id="adminPanel" class="hidden">
+
+<h2>SECRET ADMIN PANEL</h2>
+
+<button onclick="fakeScan()">Run System Scan</button>
+
+<button onclick="fakeHack()">Activate Cipher Core</button>
+
+<div class="output" id="adminOutput"></div>
+
+</div>
+
+<div class="footer">
+Cipher Translator v1.0
+</div>
+
+</div>
+
+<script>
+
+/* LOGIN */
+
+const passwords = {
+
+"honeychilli":"honeychilli12345",
+"Ahop_frand":"ahop_frand12345",
+"Guest":"12345",
+"Admin":"ciphermaster999"
+
+};
+
+function login(){
+
+let user = document.getElementById("user").value;
+let pass = document.getElementById("password").value;
+
+if(pass === passwords[user]){
+
+document.getElementById("loginBox").classList.add("hidden");
+document.getElementById("mainBox").classList.remove("hidden");
+
+if(user === "Admin"){
+
+document.getElementById("adminPanel").classList.remove("hidden");
+
+}
+
+}else{
+
+document.getElementById("loginMsg").innerHTML =
+"ACCESS DENIED";
+
+}
+
+}
+
+/* THEME */
+
+function toggleTheme(){
+
+let body = document.body;
+
+if(body.classList.contains("dark")){
+
+body.classList.remove("dark");
+body.classList.add("light");
+
+}else{
+
+body.classList.remove("light");
+body.classList.add("dark");
+
+}
+
+}
+
+/* OUTPUT */
+
+function setOutput(text){
+
+document.getElementById("output").innerText = text;
+
+}
+
+/* CAESAR */
+
+function caesarEncrypt(){
+
+let text = document.getElementById("inputText").value;
+let result = "";
+
+for(let i=0;i<text.length;i++){
+
+let char = text[i];
+
+if(char.match(/[a-z]/i)){
+
+let code = text.charCodeAt(i);
+
+if(code >= 65 && code <= 90){
+
+char = String.fromCharCode(((code-65+7)%26)+65);
+
+}else if(code >= 97 && code <= 122){
+
+char = String.fromCharCode(((code-97+7)%26)+97);
+
+}
+
+}
+
+result += char;
+
+}
+
+setOutput(result);
+
+}
+
+/* ROT13 */
+
+function rot13(){
+
+let text = document.getElementById("inputText").value;
+
+let result = text.replace(/[a-zA-Z]/g,function(c){
+
+return String.fromCharCode(
+(c<='Z'?90:122)>=
+(c=c.charCodeAt(0)+13)?c:c-26
+);
+
+});
+
+setOutput(result);
+
+}
+
+/* ATBASH */
+
+function atbashCipher(){
+
+let text = document.getElementById("inputText").value.toLowerCase();
+let result = "";
+
+for(let char of text){
+
+if(char >= 'a' && char <= 'z'){
+
+result += String.fromCharCode(122 - (char.charCodeAt(0)-97));
+
+}else{
+
+result += char;
+
+}
+
+}
+
+setOutput(result);
+
+}
+
+/* REVERSE */
+
+function reverseText(){
+
+let text = document.getElementById("inputText").value;
+
+setOutput(text.split("").reverse().join(""));
+
+}
+
+/* MORSE */
+
+const morseCode = {
+
+'a':'.-','b':'-...','c':'-.-.','d':'-..',
+'e':'.','f':'..-.','g':'--.','h':'....',
+'i':'..','j':'.---','k':'-.-','l':'.-..',
+'m':'--','n':'-.','o':'---','p':'.--.',
+'q':'--.-','r':'.-.','s':'...','t':'-',
+'u':'..-','v':'...-','w':'.--','x':'-..-',
+'y':'-.--','z':'--..',
+'1':'.----','2':'..---','3':'...--',
+'4':'....-','5':'.....',
+'6':'-....','7':'--...',
+'8':'---..','9':'----.',
+'0':'-----',' ':'/'
+
+};
+
+function morseEncode(){
+
+let text = document.getElementById("inputText").value.toLowerCase();
+let output = "";
+
+for(let char of text){
+
+output += (morseCode[char] || char) + " ";
+
+}
+
+setOutput(output);
+
+}
+
+function morseDecode(){
+
+let reverse = {};
+
+for(let key in morseCode){
+
+reverse[morseCode[key]] = key;
+
+}
+
+let text = document.getElementById("inputText").value.split(" ");
+let output = "";
+
+for(let code of text){
+
+output += reverse[code] || "?";
+
+}
+
+setOutput(output);
+
+}
+
+/* BINARY */
+
+function binaryEncode(){
+
+let text = document.getElementById("inputText").value;
+
+let result = text.split('').map(c =>
+c.charCodeAt(0).toString(2)
+).join(' ');
+
+setOutput(result);
+
+}
+
+function binaryDecode(){
+
+let text = document.getElementById("inputText").value;
+
+let result = text.split(' ').map(bin =>
+String.fromCharCode(parseInt(bin,2))
+).join('');
+
+setOutput(result);
+
+}
+
+/* BASE64 */
+
+function base64Encode(){
+
+setOutput(btoa(document.getElementById("inputText").value));
+
+}
+
+function base64Decode(){
+
+try{
+
+setOutput(atob(document.getElementById("inputText").value));
+
+}catch{
+
+setOutput("Invalid Base64");
+
+}
+
+}
+
+/* HEX */
+
+function hexEncode(){
+
+let text = document.getElementById("inputText").value;
+
+let result = "";
+
+for(let i=0;i<text.length;i++){
+
+result += text.charCodeAt(i).toString(16) + " ";
+
+}
+
+setOutput(result);
+
+}
+
+function hexDecode(){
+
+let text = document.getElementById("inputText").value.split(" ");
+
+let result = "";
+
+for(let hex of text){
+
+result += String.fromCharCode(parseInt(hex,16));
+
+}
+
+setOutput(result);
+
+}
+
+/* VOWEL */
+
+function vowelCipher(){
+
+let text = document.getElementById("inputText").value;
+
+let result = text
+.replace(/a/gi,"1")
+.replace(/e/gi,"2")
+.replace(/i/gi,"3")
+.replace(/o/gi,"4")
+.replace(/u/gi,"5");
+
+setOutput(result);
+
+}
+
+/* PIG LATIN */
+
+function pigLatin(){
+
+let text = document.getElementById("inputText").value;
+
+let result = text.split(" ").map(word =>
+word.slice(1)+word[0]+"ay"
+).join(" ");
+
+setOutput(result);
+
+}
+
+/* COPY */
+
+function copyOutput(){
+
+navigator.clipboard.writeText(
+document.getElementById("output").innerText
+);
+
+alert("Copied!");
+
+}
+
+/* DOWNLOAD */
+
+function downloadText(){
+
+let text = document.getElementById("output").innerText;
+
+let blob = new Blob([text], {type:"text/plain"});
+
+let a = document.createElement("a");
+
+a.href = URL.createObjectURL(blob);
+
+a.download = "cipher_output.txt";
+
+a.click();
+
+}
+
+/* CLEAR */
+
+function clearText(){
+
+document.getElementById("inputText").value = "";
+document.getElementById("output").innerText = "";
+
+}
+
+/* ADMIN */
+
+function fakeScan(){
+
+document.getElementById("adminOutput").innerText =
+"INITIALIZING SCAN...\n\n" +
+"Firewall: ACTIVE\n" +
+"Cipher Vault: LOCKED\n" +
+"Proxy Routing: ENABLED\n" +
+"Encryption Core: ONLINE\n\n" +
+"SCAN COMPLETE";
+
+}
+
+function fakeHack(){
+
+document.getElementById("adminOutput").innerText =
+"ACCESSING CORE...\n\n" +
+"Decrypting files...\n" +
+"Injecting cipher modules...\n" +
+"Establishing secure tunnel...\n\n" +
+"ACCESS COMPLETE";
+
+}
+
+/* MATRIX EFFECT */
+
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+const letters = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const fontSize = 14;
+const columns = canvas.width/fontSize;
+
+const drops = [];
+
+for(let x = 0; x < columns; x++)
+drops[x] = 1;
+
+function draw(){
+
+ctx.fillStyle = "rgba(0,0,0,0.05)";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle = "#0f0";
+ctx.font = fontSize + "px monospace";
+
+for(let i = 0; i < drops.length; i++){
+
+const text =
+letters[Math.floor(Math.random()*letters.length)];
+
+ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+
+if(drops[i]*fontSize > canvas.height &&
+Math.random() > 0.975)
+drops[i] = 0;
+
+drops[i]++;
+
+}
+
+}
+
+setInterval(draw,33);
+
+</script>
+
+</body>
+</html>
